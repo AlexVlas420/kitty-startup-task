@@ -1,0 +1,4 @@
+node_modules/
+frontend/frontend.js
+__pycache__/
+*.pyc
