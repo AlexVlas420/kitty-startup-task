@@ -5,8 +5,7 @@
     "moduleResolution": "Node",
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "lib": ["ES2022", "DOM"],
-    "outDir": "."
+    "lib": ["ES2022", "DOM"]
   },
   "include": ["frontend.ts"]
 }
