@@ -2,11 +2,17 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-COPY requirements.txt .
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends nginx \
+    && rm -f /etc/nginx/sites-enabled/default \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY backend.py .
+COPY backend/backend.py .
+COPY nginx/backend.conf /etc/nginx/conf.d/default.conf
 
-EXPOSE 3001
+EXPOSE 3000
 
-CMD ["gunicorn", "--bind", "0.0.0.0:3001", "backend:app"]
+CMD ["sh", "-c", "nginx && gunicorn --bind unix:/tmp/backend.sock --umask 000 backend:app"]
