@@ -1,12 +1,13 @@
 import express from "express";
 import * as path from "path";
+import fs from "fs";
 
 const app = express();
 app.set("views", path.join(__dirname, "/"));
 app.set("view engine", "jade");
 
-const port: number = 3000;
-const backendUrl = "http://backend:3001";
+const socketPath = "/tmp/frontend.sock";
+const backendUrl = "http://backend:3000";
 
 app.get("/", async (req, res) => {
   let data = "";
@@ -23,6 +24,11 @@ app.get("/", async (req, res) => {
   });
 });
 
-app.listen(port, () => {
-  console.log(`Frontend app listening on port ${port}`);
+if (fs.existsSync(socketPath)) {
+  fs.unlinkSync(socketPath);
+}
+
+app.listen(socketPath, () => {
+  fs.chmodSync(socketPath, 0o777);
+  console.log(`Frontend app listening on socket ${socketPath}`);
 });
