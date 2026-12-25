@@ -2,10 +2,10 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-COPY package.json tsconfig.json ./
+COPY frontend/package.json frontend/tsconfig.json ./
 RUN npm install
 
-COPY frontend.ts index.jade ./
+COPY frontend/frontend.ts frontend/index.jade ./
 RUN npm run build
 
 FROM node:20-alpine
@@ -13,12 +13,15 @@ FROM node:20-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 
-COPY package.json ./
+RUN apk add --no-cache nginx
+
+COPY frontend/package.json ./
 RUN npm install --omit=dev
 
 COPY --from=builder /app/frontend.js ./
-COPY index.jade ./
+COPY frontend/index.jade ./
+COPY nginx/frontend.conf /etc/nginx/http.d/default.conf
 
-EXPOSE 3000
+EXPOSE 80
 
-CMD ["node", "frontend.js"]
+CMD ["sh", "-c", "nginx && node frontend.js"]
