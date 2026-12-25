@@ -1,27 +1,21 @@
 services:
-  nginx:
-    build: ./nginx
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
     ports:
       - "80:80"
-    depends_on:
-      - frontend
-      - backend
-    networks:
-      - app-network
-
-  frontend:
-    build: ./frontend
-    expose:
-      - "3000"
     depends_on:
       - backend
     networks:
       - app-network
 
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     expose:
-      - "3001"
+      - "3000"
     networks:
       - app-network
 
